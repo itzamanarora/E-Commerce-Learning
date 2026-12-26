@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/v1/category")
 @Tag(name = "Category APIs")
@@ -45,5 +47,14 @@ public class CategoryController {
             @RequestParam(required = false) String search
     ) {
         return ResponseEntity.ok(categoryService.getAllCategories(page, pageSize, sortBy, search));
+    }
+
+    @GetMapping("/{categoryId}")
+    @Operation(
+            summary = "Get Category by Id",
+            description = "Retrieves category by category UUID."
+    )
+    public ResponseEntity<CategoryResponseDTO> getCategory(@PathVariable UUID categoryId) {
+        return ResponseEntity.ok(categoryService.getCategoryByCategoryId(categoryId));
     }
 }

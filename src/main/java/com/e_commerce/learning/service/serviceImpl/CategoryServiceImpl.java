@@ -3,6 +3,7 @@ package com.e_commerce.learning.service.serviceImpl;
 import com.e_commerce.learning.dto.PageResponseDTO;
 import com.e_commerce.learning.dto.categoryDto.request.CategoryRequestDTO;
 import com.e_commerce.learning.dto.categoryDto.response.CategoryResponseDTO;
+import com.e_commerce.learning.exception.category.CategoryNotFoundException;
 import com.e_commerce.learning.mapper.CategoryDTOMapper;
 import com.e_commerce.learning.mapper.PageDTOMapper;
 import com.e_commerce.learning.models.Category;
@@ -15,6 +16,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -54,5 +57,14 @@ public class CategoryServiceImpl implements CategoryService {
                 categoryPage.map(CategoryDTOMapper::mapToCategoryResponseDTO);
 
         return PageDTOMapper.mapToPageResponse(categoryResponseDTOPage);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CategoryResponseDTO getCategoryByCategoryId(UUID categoryId) {
+        return CategoryDTOMapper.mapToCategoryResponseDTO(
+                categoryRepository.findById(categoryId)
+                        .orElseThrow(() -> new CategoryNotFoundException("Category Not Found with this category Id.")
+                        ));
     }
 }
